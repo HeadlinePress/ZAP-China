@@ -173,6 +173,8 @@ canvas#fx{position:fixed;inset:0;z-index:65;pointer-events:none}
     <div class="sub">China Review &nbsp;&middot;&nbsp; Thirty pockets. One wrong move.</div>
     <div class="lbl">How many teams?</div>
     <div class="counts" id="counts"></div>
+    <div class="lbl">Questions</div>
+    <div class="opts" id="rounds"><button class="chip on" data-r="1">Round 1</button><button class="chip" data-r="2">Round 2</button><button class="chip" data-r="3">Both rounds mixed</button></div>
     <div class="lbl">Team names</div>
     <div id="names"></div>
     <div class="lbl">Options</div>
@@ -181,7 +183,7 @@ canvas#fx{position:fixed;inset:0;z-index:65;pointer-events:none}
       <button class="chip" id="optReshuffle">Fresh board when all 30 are gone</button>
     </div>
     <button class="start" id="start">Start the game</button>
-    <div class="ver">China &middot; Dec 07 build 1</div>
+    <div class="ver">China &middot; Dec 07 build 6 &middot; two rounds</div>
   </div>
 </div>
 
@@ -195,6 +197,7 @@ canvas#fx{position:fixed;inset:0;z-index:65;pointer-events:none}
     <button class="tool shuf" id="bShuffle">Shuffle</button>
     <button class="tool" id="bSkip">Pass</button>
     <button class="tool" id="bUndo">Undo</button>
+    <button class="tool" id="bRound">Round 1</button>
     <button class="tool" id="bEnd">End game</button>
     <button class="tool" id="bNew">New game</button>
     <button class="tool" id="bTeams">Teams</button>
@@ -219,7 +222,39 @@ canvas#fx{position:fixed;inset:0;z-index:65;pointer-events:none}
      {q:'the question', a:'the answer'}
    The game shuffles them and never repeats one in the same game.
    ============================================================ */
-var QUESTIONS = [
+var QUESTIONS1 = [
+  {q:"The Gobi Desert, the Himalayas, and the Pacific Ocean surrounded ancient China. How did this isolation shape its culture?", a:"China developed independently from outside cultures. This fostered ethnocentrism, the belief that your own culture is superior. China also saw itself as the Middle Kingdom."},
+  {q:"The Huang He is called the River of Gifts and Sorrows. Explain both names.", a:"Gifts: yearly floods left nutrient-rich silt that helped crops grow. Sorrows: the same floods caused terrible destruction and widespread loss of life."},
+  {q:"Why is the Huang He also called the Yellow River?", a:"It carries yellow loess soil, and the silt turns the water yellow."},
+  {q:"Natural barriers isolated China. How did merchants still reach the rest of the world?", a:"They traveled the Silk Road, an overland network of trade routes. It connected China to the Middle East and Europe."},
+  {q:"The Shang kings used oracle bones. Describe how this worked.", a:"Kings inscribed questions on turtle shells or bones and heated them. They read the crack patterns as answers from ancestors and gods."},
+  {q:"Which group made up most of Shang society, and what was their work?", a:"Peasant farmers. They worked the land for the warriors and nobles who owned it."},
+  {q:"Name two achievements of the Shang Dynasty.", a:"Any two: a written script, bronze casting, a 365-day solar calendar."},
+  {q:"What did the Zhou Dynasty claim to justify overthrowing the Shang?", a:"The Mandate of Heaven: the gods approved of the Zhou family ruling."},
+  {q:"The Mandate of Heaven was conditional. What did a ruler have to do to keep it?", a:"Stay just and effective. Rulers who failed could lose the gods' approval."},
+  {q:"A famine and a flood strike China, and rebels rise up against the emperor. What does the Mandate of Heaven say this means?", a:"The ruler lost heaven's favor. The disasters and revolts were signs, so a new dynasty could rightfully take over."},
+  {q:"Put the dynastic cycle in order: lost heaven's favor, aged into corruption, rose with peace, replaced.", a:"Rose with peace, aged into corruption, lost heaven's favor through disasters or revolts, then was replaced by a new dynasty."},
+  {q:"Name one economic or farming advance of the Zhou Dynasty.", a:"Any one: iron tools, irrigation systems, roads and canals, minted money."},
+  {q:"What problem in China pushed Confucius to create his belief system?", a:"About 300 years of war and chaos among the warring states. People needed social order and harmony."},
+  {q:"Confucius could not get a government job. What did he do instead?", a:"He taught followers who recorded his wisdom in a book called the Analects."},
+  {q:"How does governing by punishment differ from governing by virtue and respect?", a:"Punishment stops crime without remorse. Virtue and respect inspire people to correct themselves."},
+  {q:"Rulers are like the wind and the people are like grass. What does this mean in Confucianism?", a:"Rulers set a moral example, and the people follow it the way grass bends in the breeze."},
+  {q:"Name three of the Five Relationships in Confucianism.", a:"Any three: ruler and subject, father and son, husband and wife, older brother and younger brother, friend and friend."},
+  {q:"Which of the Five Relationships is the only equal one?", a:"Friend and friend. The others have a superior and an inferior."},
+  {q:"What is filial piety, and why did Confucius rank it so high?", a:"Respect and devotion toward parents and elders. He placed it above all other duties because social harmony begins with proper individual behavior."},
+  {q:"State the Golden Rule that Confucius taught.", a:"Do not do to others what you do not wish upon yourself."},
+  {q:"Daoism says the best government governs least. How does that differ from Confucianism?", a:"Daoism stresses nature and yielding, like water. Confucianism stresses knowing your place and following a moral order."},
+  {q:"According to Legalism, what keeps order in society?", a:"Harsh laws and strict punishments."},
+  {q:"Who created Legalism, and who put it into practice?", a:"Hanfeizi created it. Shi Huangdi of the Qin Dynasty put it into practice."},
+  {q:"How did King Zheng become Shi Huangdi?", a:"He conquered six rival states in 221 B.C. This ended 200 years of warfare and began the Qin Dynasty."},
+  {q:"Shi Huangdi burned books and executed critics. What was his goal?", a:"Absolute loyalty to the state. He wanted to suppress all dissent."},
+  {q:"How did Shi Huangdi unify China? Name two ways.", a:"Any two: standard writing, standard currency, standard weights and measures, 36 command regions, roads and canals."},
+  {q:"Why did Shi Huangdi build the Great Wall?", a:"To connect existing walls and defend against the Huns."},
+  {q:"The Qin Dynasty collapsed in 206 B.C. Explain why.", a:"Forced labor, live burials, and heavy taxes caused widespread revolts. The cruelty cost the dynasty the Mandate of Heaven."},
+  {q:"Hammurabi's Code and Legalism both used strict laws. What is the key difference?", a:"Legalism focused on centralized state power over individual justice."},
+  {q:"Which Han emperor began the Golden Age of China, and what did he open?", a:"Emperor Wudi. He opened the Silk Road to link China to the Middle East."}
+];
+var QUESTIONS2 = [
   {q:"Why did early people settle in the Huang He valley?", a:"The yellow loess soil was fertile and the river gave freshwater. This led to the Yellow River civilization."},
   {q:"Name two things the Huang He and Yangtze Rivers gave ancient China.", a:"Any two: freshwater, irrigation, food such as fish and rice, fertile loess soil for farming."},
   {q:"Why did China call itself the Middle Kingdom?", a:"Natural barriers protected China from invasion. It developed on its own and saw itself as the center of the world."},
@@ -251,6 +286,9 @@ var QUESTIONS = [
   {q:"How did the Han keep its economy stable?", a:"It stored surplus grain to control prices. It also held monopolies on salt and iron."},
   {q:"Why did the Han Dynasty collapse?", a:"Heavy taxes led to peasant revolts. Local warlords also gained power, and the empire fractured into the Three Kingdoms by A.D. 220."}
 ];
+var ROUND=1;
+var QUESTIONS=QUESTIONS1;
+function setRound(r){ROUND=r;QUESTIONS=r===1?QUESTIONS1:r===2?QUESTIONS2:QUESTIONS1.concat(QUESTIONS2);qPool=[]}
 
 /* 30 pockets */
 var DECK = [
@@ -301,9 +339,11 @@ drawNames();
 function toggle(id,key){var e=document.getElementById(id);e.onclick=function(){e.classList.toggle('on');S[key]=e.classList.contains('on')}}
 toggle('optSound','sound');toggle('optReshuffle','reshuffle');
 
+var startRound=1;
+[].forEach.call(document.querySelectorAll('#rounds .chip'),function(c){c.onclick=function(){startRound=+c.dataset.r;[].forEach.call(document.querySelectorAll('#rounds .chip'),function(x){x.classList.toggle('on',x===c)})}});
 document.getElementById('start').onclick=function(){
   S.teams=[].map.call(names.children,function(inp,i){return {name:(inp.value||'Team '+(i+1)).trim(),score:0,color:COLORS[i%10]}});
-  S.cur=0;S.hist=[];newDeck();
+  S.cur=0;S.hist=[];setRound(startRound);newDeck();updateRoundBtn();
   document.getElementById('setup').classList.add('hide');
   document.getElementById('game').classList.remove('hide');
   drawBoard();drawGrid();updateTurn();
@@ -465,6 +505,33 @@ document.getElementById('bTeams').onclick=function(){openSetup()};
     }
     clearTimeout(timer);reset();
     newGame();
+  };
+})();
+/* ---------- rounds: switch questions, keep every score ---------- */
+function updateRoundBtn(){
+  var b=document.getElementById('bRound');
+  if(ROUND===3){b.style.display='none';return}
+  b.style.display='';b.textContent='Round '+ROUND;
+}
+function newRound(r){
+  document.getElementById('win').classList.add('hide');
+  document.getElementById('reveal').classList.add('hide');
+  setRound(r);S.hist=[];TW={};
+  newDeck();drawBoard();drawGrid();updateTurn();updateRoundBtn();
+  beep(520,.07);setTimeout(function(){beep(700,.07)},90);setTimeout(function(){beep(900,.1)},180);
+  toast('Round '+r+' \u00b7 scores kept');
+}
+(function(){
+  var btn=document.getElementById('bRound'),armed=false,timer=null;
+  function reset(){armed=false;updateRoundBtn();btn.style.background='';btn.style.borderColor='';btn.style.color=''}
+  btn.onclick=function(){
+    if(!armed){
+      armed=true;btn.textContent='Tap again: Round '+(ROUND===1?2:1)+', keep scores';
+      btn.style.background='var(--extra)';btn.style.borderColor='var(--extra)';btn.style.color='#fff';
+      clearTimeout(timer);timer=setTimeout(reset,3000);beep(300,.06);return;
+    }
+    clearTimeout(timer);armed=false;btn.style.background='';btn.style.borderColor='';btn.style.color='';
+    newRound(ROUND===1?2:1);
   };
 })();
 function openSetup(){
@@ -728,9 +795,10 @@ function showWin(){
   w.innerHTML='<div><div class="big">'+(tie.length>1?'It is a tie':'Winner')+'</div>'+
     '<div class="who">'+esc(who)+'</div><div class="pt">'+top.score+' points</div>'+
     '<div class="rows">'+rows+'</div>'+
-    '<div class="winbtns"><button class="again" id="againBtn">Play again</button>'+
+    '<div class="winbtns">'+(ROUND!==3?'<button class="again" id="roundBtn">Round '+(ROUND===1?2:1)+' (keep scores)</button>':'')+'<button class="again'+(ROUND!==3?' alt':'')+'" id="againBtn">Play again</button>'+
     '<button class="again alt" id="teamsBtn">Change teams</button></div></div>';
   document.getElementById('againBtn').onclick=function(){newGame()};
+  var rb=document.getElementById('roundBtn');if(rb)rb.onclick=function(){newRound(ROUND===1?2:1)};
   document.getElementById('teamsBtn').onclick=function(){openSetup()};
   confetti('#FFE03D',140);
 }
