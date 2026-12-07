@@ -124,6 +124,10 @@ main{flex:1;display:flex;gap:clamp(8px,1.4vw,20px);padding:clamp(8px,1.4vw,20px)
 .ans{margin-top:min(16px,1.8vh);background:var(--surface2);border:2px solid var(--pts);border-radius:16px;
   padding:min(16px,1.8vh) 18px;font-size:min(clamp(17px,2.4vw,24px),3.4vh);font-weight:800;color:var(--pts)}
 .card.pop{animation:popin .3s cubic-bezier(.2,1.4,.4,1)}
+.card.pop .art img{max-height:min(26vh,250px)}
+.card.pop h2{font-size:min(clamp(36px,7vw,72px),10vh)}
+.card.pop #okBtn{position:sticky;bottom:0;display:block;width:100%;margin-top:min(14px,1.6vh);padding:min(18px,2.2vh) 14px;border-radius:16px;background:var(--pts);color:#0b0b12;font-size:min(clamp(18px,2.6vw,24px),3.4vh);font-weight:900;box-shadow:0 -14px 18px var(--surface)}
+.card.pop #okBtn:hover{transform:translateY(-2px)}
 @keyframes popin{from{transform:scale(.88);opacity:.4}to{transform:none;opacity:1}}
 .card.choosing .art img{max-height:16vh}
 .card.choosing .art{margin-bottom:min(10px,1vh)}
