@@ -124,9 +124,11 @@ main{flex:1;display:flex;gap:clamp(8px,1.4vw,20px);padding:clamp(8px,1.4vw,20px)
 .ans{margin-top:min(16px,1.8vh);background:var(--surface2);border:2px solid var(--pts);border-radius:16px;
   padding:min(16px,1.8vh) 18px;font-size:min(clamp(17px,2.4vw,24px),3.4vh);font-weight:800;color:var(--pts)}
 .card.pop{animation:popin .3s cubic-bezier(.2,1.4,.4,1)}
-.card.pop .art img{max-height:min(22vh,220px)}
+.card.pop{width:min(900px,100%)}
+.card.pop .art img{width:min(780px,100%);max-height:min(44vh,460px)}
+.card.pop .art{margin-bottom:min(8px,1vh)}
 .card.pop h2{font-size:min(clamp(36px,7vw,72px),10vh)}
-.card.pop #okBtn{position:sticky;bottom:0;display:block;width:100%;margin-top:min(16px,1.8vh);padding:min(34px,4.4vh) 14px;border-radius:22px;background:var(--pts);color:#0b0b12;font-size:min(clamp(30px,4.6vw,52px),6.4vh);font-weight:900;letter-spacing:-.01em;box-shadow:0 -14px 18px var(--surface),0 8px 28px rgba(25,211,162,.35)}
+.card.pop #okBtn{position:sticky;bottom:0;display:block;width:100%;margin-top:min(16px,1.8vh);padding:min(26px,3.4vh) 14px;border-radius:22px;background:var(--pts);color:#0b0b12;font-size:min(clamp(28px,4.2vw,46px),5.6vh);font-weight:900;letter-spacing:-.01em;box-shadow:0 -14px 18px var(--surface),0 8px 28px rgba(25,211,162,.35)}
 .card.pop #okBtn:hover{transform:translateY(-2px)}
 @keyframes popin{from{transform:scale(.88);opacity:.4}to{transform:none;opacity:1}}
 .card.choosing .art img{max-height:16vh}
@@ -183,7 +185,7 @@ canvas#fx{position:fixed;inset:0;z-index:65;pointer-events:none}
       <button class="chip" id="optReshuffle">Fresh board when all 30 are gone</button>
     </div>
     <button class="start" id="start">Start the game</button>
-    <div class="ver">China &middot; Dec 07 build 6 &middot; two rounds</div>
+    <div class="ver">China &middot; Dec 07 build 7 &middot; two rounds</div>
   </div>
 </div>
 
@@ -637,7 +639,7 @@ function showPrize(idx,right){
     '<div class="eyebrow" style="color:'+(right?'var(--pts)':'var(--swap)')+'">'+
       (right?'Correct':'Wrong')+' &nbsp;&middot;&nbsp; '+esc(S.teams[S.cur].name)+'</div>'+
     '<div class="art">'+art+'</div>'+
-    '<h2 style="color:'+info.bg+'">'+info.title+'</h2>'+
+    '<h2 style="color:'+((!right&&info.k==='p')?'#FF4D6D':info.bg)+'">'+((!right&&info.k==='p')?info.no:info.title)+'</h2>'+
     '<p>'+(right?info.yesN:info.noN)+'</p>'+
     '<button class="ok" id="okBtn">'+nextLabel(card,right)+'</button></div>';
   document.getElementById('okBtn').onclick=function(){judge(card,idx,info,right)};
