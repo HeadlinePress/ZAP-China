@@ -124,9 +124,9 @@ main{flex:1;display:flex;gap:clamp(8px,1.4vw,20px);padding:clamp(8px,1.4vw,20px)
 .ans{margin-top:min(16px,1.8vh);background:var(--surface2);border:2px solid var(--pts);border-radius:16px;
   padding:min(16px,1.8vh) 18px;font-size:min(clamp(17px,2.4vw,24px),3.4vh);font-weight:800;color:var(--pts)}
 .card.pop{animation:popin .3s cubic-bezier(.2,1.4,.4,1)}
-.card.pop .art img{max-height:min(26vh,250px)}
+.card.pop .art img{max-height:min(22vh,220px)}
 .card.pop h2{font-size:min(clamp(36px,7vw,72px),10vh)}
-.card.pop #okBtn{position:sticky;bottom:0;display:block;width:100%;margin-top:min(14px,1.6vh);padding:min(18px,2.2vh) 14px;border-radius:16px;background:var(--pts);color:#0b0b12;font-size:min(clamp(18px,2.6vw,24px),3.4vh);font-weight:900;box-shadow:0 -14px 18px var(--surface)}
+.card.pop #okBtn{position:sticky;bottom:0;display:block;width:100%;margin-top:min(16px,1.8vh);padding:min(34px,4.4vh) 14px;border-radius:22px;background:var(--pts);color:#0b0b12;font-size:min(clamp(30px,4.6vw,52px),6.4vh);font-weight:900;letter-spacing:-.01em;box-shadow:0 -14px 18px var(--surface),0 8px 28px rgba(25,211,162,.35)}
 .card.pop #okBtn:hover{transform:translateY(-2px)}
 @keyframes popin{from{transform:scale(.88);opacity:.4}to{transform:none;opacity:1}}
 .card.choosing .art img{max-height:16vh}
@@ -220,36 +220,36 @@ canvas#fx{position:fixed;inset:0;z-index:65;pointer-events:none}
    The game shuffles them and never repeats one in the same game.
    ============================================================ */
 var QUESTIONS = [
-  {q:"The Gobi Desert, the Himalayas, and the Pacific Ocean surrounded ancient China. How did this isolation shape its culture?", a:"China developed independently from outside cultures. This fostered ethnocentrism, the belief that your own culture is superior. China also saw itself as the Middle Kingdom."},
-  {q:"The Huang He is called the River of Gifts and Sorrows. Explain both names.", a:"Gifts: yearly floods left nutrient-rich silt that helped crops grow. Sorrows: the same floods caused terrible destruction and widespread loss of life."},
-  {q:"Why is the Huang He also called the Yellow River?", a:"It carries yellow loess soil, and the silt turns the water yellow."},
-  {q:"Natural barriers isolated China. How did merchants still reach the rest of the world?", a:"They traveled the Silk Road, an overland network of trade routes. It connected China to the Middle East and Europe."},
-  {q:"The Shang kings used oracle bones. Describe how this worked.", a:"Kings inscribed questions on turtle shells or bones and heated them. They read the crack patterns as answers from ancestors and gods."},
-  {q:"Which group made up most of Shang society, and what was their work?", a:"Peasant farmers. They worked the land for the warriors and nobles who owned it."},
-  {q:"Name two achievements of the Shang Dynasty.", a:"Any two: a written script, bronze casting, a 365-day solar calendar."},
-  {q:"What did the Zhou Dynasty claim to justify overthrowing the Shang?", a:"The Mandate of Heaven: the gods approved of the Zhou family ruling."},
-  {q:"The Mandate of Heaven was conditional. What did a ruler have to do to keep it?", a:"Stay just and effective. Rulers who failed could lose the gods' approval."},
-  {q:"A famine and a flood strike China, and rebels rise up against the emperor. What does the Mandate of Heaven say this means?", a:"The ruler lost heaven's favor. The disasters and revolts were signs, so a new dynasty could rightfully take over."},
-  {q:"Put the dynastic cycle in order: lost heaven's favor, aged into corruption, rose with peace, replaced.", a:"Rose with peace, aged into corruption, lost heaven's favor through disasters or revolts, then was replaced by a new dynasty."},
-  {q:"Name one economic or farming advance of the Zhou Dynasty.", a:"Any one: iron tools, irrigation systems, roads and canals, minted money."},
-  {q:"What problem in China pushed Confucius to create his belief system?", a:"About 300 years of war and chaos among the warring states. People needed social order and harmony."},
-  {q:"Confucius could not get a government job. What did he do instead?", a:"He taught followers who recorded his wisdom in a book called the Analects."},
-  {q:"How does governing by punishment differ from governing by virtue and respect?", a:"Punishment stops crime without remorse. Virtue and respect inspire people to correct themselves."},
-  {q:"Rulers are like the wind and the people are like grass. What does this mean in Confucianism?", a:"Rulers set a moral example, and the people follow it the way grass bends in the breeze."},
-  {q:"Name three of the Five Relationships in Confucianism.", a:"Any three: ruler and subject, father and son, husband and wife, older brother and younger brother, friend and friend."},
-  {q:"Which of the Five Relationships is the only equal one?", a:"Friend and friend. The others have a superior and an inferior."},
-  {q:"What is filial piety, and why did Confucius rank it so high?", a:"Respect and devotion toward parents and elders. He placed it above all other duties because social harmony begins with proper individual behavior."},
-  {q:"State the Golden Rule that Confucius taught.", a:"Do not do to others what you do not wish upon yourself."},
-  {q:"Daoism says the best government governs least. How does that differ from Confucianism?", a:"Daoism stresses nature and yielding, like water. Confucianism stresses knowing your place and following a moral order."},
-  {q:"According to Legalism, what keeps order in society?", a:"Harsh laws and strict punishments."},
-  {q:"Who created Legalism, and who put it into practice?", a:"Hanfeizi created it. Shi Huangdi of the Qin Dynasty put it into practice."},
-  {q:"How did King Zheng become Shi Huangdi?", a:"He conquered six rival states in 221 B.C. This ended 200 years of warfare and began the Qin Dynasty."},
-  {q:"Shi Huangdi burned books and executed critics. What was his goal?", a:"Absolute loyalty to the state. He wanted to suppress all dissent."},
-  {q:"How did Shi Huangdi unify China? Name two ways.", a:"Any two: standard writing, standard currency, standard weights and measures, 36 command regions, roads and canals."},
-  {q:"Why did Shi Huangdi build the Great Wall?", a:"To connect existing walls and defend against the Huns."},
-  {q:"The Qin Dynasty collapsed in 206 B.C. Explain why.", a:"Forced labor, live burials, and heavy taxes caused widespread revolts. The cruelty cost the dynasty the Mandate of Heaven."},
-  {q:"Hammurabi's Code and Legalism both used strict laws. What is the key difference?", a:"Legalism focused on centralized state power over individual justice."},
-  {q:"Which Han emperor began the Golden Age of China, and what did he open?", a:"Emperor Wudi. He opened the Silk Road to link China to the Middle East."}
+  {q:"Why did early people settle in the Huang He valley?", a:"The yellow loess soil was fertile and the river gave freshwater. This led to the Yellow River civilization."},
+  {q:"Name two things the Huang He and Yangtze Rivers gave ancient China.", a:"Any two: freshwater, irrigation, food such as fish and rice, fertile loess soil for farming."},
+  {q:"Why did China call itself the Middle Kingdom?", a:"Natural barriers protected China from invasion. It developed on its own and saw itself as the center of the world."},
+  {q:"Define ethnocentrism.", a:"The belief that your culture is superior."},
+  {q:"Which dynasty is the first scholars have solid evidence of, and what kind of writing did it use?", a:"The Shang Dynasty. It used a written script about 4,000 years ago."},
+  {q:"Who owned the land in Shang society?", a:"The warriors and nobles. Peasant farmers worked it."},
+  {q:"What is the dynastic cycle?", a:"The method by which dynasties gain and lose power."},
+  {q:"What is the Mandate of Heaven?", a:"The divine right or approval of the gods for a dynasty to rule."},
+  {q:"Name two cultural or scientific achievements of the Zhou Dynasty.", a:"Any two: China's first bamboo books, silk production, star charts for planetary motion, accurate calendars."},
+  {q:"Why did iron tools and irrigation matter to the Zhou?", a:"They dramatically increased farming yields. That also increased trade."},
+  {q:"What was the main goal of Confucianism?", a:"To restore and maintain social order."},
+  {q:"According to Confucius, how can a society achieve harmony?", a:"Each person must know their place in society."},
+  {q:"What is the Analects?", a:"A book of the recorded wisdom of Confucius. His followers wrote it."},
+  {q:"In the Father and Son relationship, what does the son owe the father?", a:"Respect and obedience."},
+  {q:"Name the three natural barriers that isolated ancient China.", a:"The Himalayas, the Gobi Desert, and the Pacific Ocean."},
+  {q:"Which dynasty did the Zhou take over from?", a:"The Shang Dynasty."},
+  {q:"Who created Daoism?", a:"Laozi."},
+  {q:"Which philosophy did Shi Huangdi follow, and what did it demand?", a:"Legalism. It demanded strict laws and severe punishments."},
+  {q:"How many command regions did Shi Huangdi divide China into?", a:"36."},
+  {q:"Shi Huangdi's tomb held an 8,000-man terracotta army. What does this show about him?", a:"He was obsessed with immortality and the afterlife. About 700,000 workers built the tomb."},
+  {q:"How long was the Silk Road network, and what did it connect?", a:"About 4,000 miles. It connected Asia to the Mediterranean Sea and linked China to Rome."},
+  {q:"Why is it wrong to picture the Silk Road as one paved road?", a:"It was a network of trade routes across land and sea."},
+  {q:"Name two Chinese inventions that traveled the Silk Road.", a:"Paper and gunpowder."},
+  {q:"Which regions did the Silk Road link China to?", a:"The Middle East and Europe."},
+  {q:"Name two things besides goods that spread along the Silk Road.", a:"Any two: religions, languages, scientific knowledge, philosophies. This is called cultural diffusion."},
+  {q:"What did Shi Huangdi's vast road and canal networks help with?", a:"Trade."},
+  {q:"How did the Han Dynasty choose government officials?", a:"Rigorous written civil service exams based on the teachings of Confucius. They selected officials by talent."},
+  {q:"Name two Han innovations.", a:"Any two: paper from wood, the magnetic compass, ship rudders, wheelbarrows, acupuncture."},
+  {q:"How did the Han keep its economy stable?", a:"It stored surplus grain to control prices. It also held monopolies on salt and iron."},
+  {q:"Why did the Han Dynasty collapse?", a:"Heavy taxes led to peasant revolts. Local warlords also gained power, and the empire fractured into the Three Kingdoms by A.D. 220."}
 ];
 
 /* 30 pockets */
