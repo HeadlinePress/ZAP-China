@@ -621,7 +621,7 @@ function cardInfo(card,sc){
     yes:'+'+v,no:'&minus;'+v,yesN:'Add '+v,noN:'Lose '+v};
   var zero = (sc<=0 && ZERO[k]) ? ZERO[k] : 0;
   if(k==='zap')return {k:k,zap:true,title:'ZAP!',sub:'The biggest card on the board, and the most dangerous.',bg:'#FFE03D',art:'zap',
-       yes:'+10',no:'ZERO',yesN:'Add 10',noN:sc<=0?'Nothing to lose':'Score drops to zero'};
+       yes:'+10',no:'ZERO',yesN:'Add 10',noN:'Score drops to zero'};
   if(k==='dbl')return zero
     ? {k:k,zero:zero,title:'DOUBLE',sub:'No score to double, so this one is worth '+zero+'.',bg:'#FF9F1C',art:'dbl',
        yes:'+'+zero,no:'&minus;'+zero,yesN:'Add '+zero,noN:'Lose '+zero}
@@ -720,7 +720,7 @@ function judge(card,idx,info,right){
   var k=card[0],v=card[1],t=S.teams[S.cur],again=false;
   if(info.zap){
     if(right){ t.score+=10; confetti(info.bg,110); beep(880,.18); finish(idx,info,false,true); return; }
-    if(t.score>0){ zapTeam(S.cur); } else { beep(140,.25); }
+    zapTeam(S.cur);
     finish(idx,info,false,false); return;
   }
   if(info.zero){ t.score+=right?info.zero:-info.zero; if(right)confetti(info.bg,36); finish(idx,info,false,right); return; }
@@ -769,7 +769,12 @@ function finish(idx,info,again,right){
   var el=document.getElementById('team'+S.cur);
   if(info.title==='ZAP!'&&el){el.classList.add('zapped');setTimeout(function(){el.classList.remove('zapped')},600)}
   updateScores();
-  if(!right && S.teams.length>1 && S.card){ startSteal(idx,S.card,again); return; }
+  if(!right && S.teams.length>1 && S.card){
+    var card=S.card;
+    if(info.zap) setTimeout(function(){startSteal(idx,card,again)},1600);   /* watch the bolt first */
+    else startSteal(idx,card,again);
+    return;
+  }
   endTurn(again);
 }
 
@@ -787,7 +792,7 @@ function endTurn(again){
 function stealInfo(card,sc){
   var k=card[0],v=card[1];
   if(k==='p')   return {flat:v, title:'+'+v,    bg:'#19D3A2', art:'p'+v, yes:'Add '+v,  no:'Lose '+v};
-  if(k==='zap') return {zap:1,  title:'ZAP!',   bg:'#FFE03D', art:'zap', yes:'Add 10',  no:sc<=0?'Nothing to lose':'Score drops to zero'};
+  if(k==='zap') return {zap:1,  title:'ZAP!',   bg:'#FFE03D', art:'zap', yes:'Add 10',  no:'Score drops to zero'};
   if(k==='dbl') return sc<=0
     ? {flat:2,  title:'DOUBLE', bg:'#FF9F1C', art:'dbl', yes:'Add 2', no:'Lose 2'}
     : {dbl:1,   title:'DOUBLE', bg:'#FF9F1C', art:'dbl', yes:'Score doubles', no:'Score is cut in half'};
@@ -850,7 +855,7 @@ function stealResult(idx,info,who,right,again){
   var t=S.teams[who];
   if(info.zap){
     if(right){ t.score+=10;confetti(info.bg,100);beep(880,.18) }
-    else if(t.score>0){ zapTeam(who) } else { beep(140,.25) }
+    else { zapTeam(who) }
   } else if(info.dbl){
     if(right){ t.score*=2;confetti(info.bg,80);beep(740,.14) }
     else { t.score=Math.floor(t.score/2);beep(220,.2) }
@@ -860,6 +865,10 @@ function stealResult(idx,info,who,right,again){
   }
   updateScores();
   var r=document.getElementById('reveal');
+  var zapped=info.zap&&!right;
+  if(zapped) r.classList.add('hide');            /* clear the screen so the bolt is seen */
+  function showResult(){
+  r.classList.remove('hide');
   r.innerHTML='<div class="card pop stl" style="border-color:'+(right?'var(--pts)':'var(--swap)')+'">'+
     '<div class="eyebrow" style="color:'+(right?'var(--pts)':'var(--swap)')+'">'+
       (right?'Steal!':'No steal')+' &nbsp;&middot;&nbsp; '+esc(t.name)+'</div>'+
@@ -869,6 +878,8 @@ function stealResult(idx,info,who,right,again){
     var rv=document.getElementById('reveal');rv.classList.add('hide');rv.classList.remove('lit');
     S.card=null;endTurn(again);
   };
+  }
+  if(zapped) setTimeout(showResult,1600); else showResult();
 }
 
 /* ---------- the zap: a bolt hits the row and the score falls to zero ---------- */
