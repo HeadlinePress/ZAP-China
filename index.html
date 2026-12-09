@@ -705,9 +705,14 @@ function showPrize(idx,right){
     '<div class="art">'+art+'</div>'+
     '<h2 style="color:'+((!right&&info.k==='p')?'#FF4D6D':info.bg)+'">'+((!right&&info.k==='p')?info.no:info.title)+'</h2>'+
     '<p>'+(right?info.yesN:info.noN)+'</p>'+
-    '<button class="ok" id="okBtn">'+nextLabel(card,right)+'</button></div>';
-  document.getElementById('okBtn').onclick=function(){judge(card,idx,info,right)};
+    '<button class="ok" id="okBtn">'+((!right&&S.teams.length>1)?'Spin the steal wheel':nextLabel(card,right))+'</button></div>';
+  var went=false;
+  function go(){ if(went)return; went=true; clearTimeout(S.autoSpin); judge(card,idx,info,right) }
+  document.getElementById('okBtn').onclick=go;
   beep(right?760:240,.14);
+  /* a wrong answer goes straight to the steal wheel after a moment to read the damage */
+  clearTimeout(S.autoSpin);
+  if(!right && S.teams.length>1) S.autoSpin=setTimeout(go,2200);
 }
 
 function judge(card,idx,info,right){
