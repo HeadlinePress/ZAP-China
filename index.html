@@ -131,12 +131,13 @@ main{flex:1;display:flex;gap:clamp(8px,1.4vw,20px);padding:clamp(8px,1.4vw,20px)
 .qtimer.warn .bar i{background:var(--dbl)}
 .qtimer.danger b{color:var(--swap)}
 .qtimer.danger .bar i{background:var(--swap)}
-.qtimer.danger b{animation:tpulse .6s infinite}
-.qtimer.done b{color:var(--swap);animation:tpulse .9s infinite}
+.qtimer.done b{color:var(--swap)}
 .qtimer.done .bar i{background:var(--swap);width:0!important}
-@keyframes tpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
-@media (prefers-reduced-motion:reduce){.qtimer b{animation:none!important}}
+
 .steal h2{color:var(--zap)}
+.card.pop.stl{animation:stlfade .22s ease-out;min-height:min(calc(min(380px,74vw,46vh) + 265px),94vh);
+  display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden}
+@keyframes stlfade{from{opacity:0}to{opacity:1}}
 .wheelwrap{position:relative;width:min(380px,74vw,46vh);aspect-ratio:1;margin:min(18px,2vh) auto}
 .wheel{position:absolute;inset:0;border-radius:50%;border:6px solid var(--line);box-shadow:0 0 0 6px rgba(255,255,255,.04),0 18px 50px rgba(0,0,0,.55);
   transition:transform 3.6s cubic-bezier(.17,.67,.17,1)}
@@ -814,7 +815,7 @@ function startSteal(idx,card,again){
   var r=document.getElementById('reveal');
   r.classList.remove('hide');
   setTimeout(function(){r.classList.add('lit')},10);
-  r.innerHTML='<div class="card steal pop" style="border-color:var(--zap)">'+
+  r.innerHTML='<div class="card steal pop stl" style="border-color:var(--zap)">'+
     '<div class="eyebrow" style="color:var(--swap)">'+esc(S.teams[S.cur].name)+' missed it</div>'+
     '<h2>Steal!</h2>'+
     '<div class="wheelwrap"><div class="ptr"></div>'+
@@ -833,7 +834,7 @@ function stealJudge(idx,card,who,again){
   var t=S.teams[who],info=stealInfo(card,t.score);
   beep(820,.16);confetti(info.bg,30);
   var r=document.getElementById('reveal');
-  r.innerHTML='<div class="card pop" style="border-color:'+info.bg+'">'+
+  r.innerHTML='<div class="card pop stl" style="border-color:'+info.bg+'">'+
     '<div class="eyebrow" style="color:var(--zap)">The steal goes to</div>'+
     '<div class="stealname" style="color:'+t.color+'">'+esc(t.name)+'</div>'+
     '<p class="stealsub">Same question &nbsp;&middot;&nbsp; playing for '+info.title+'</p>'+
@@ -859,7 +860,7 @@ function stealResult(idx,info,who,right,again){
   }
   updateScores();
   var r=document.getElementById('reveal');
-  r.innerHTML='<div class="card pop" style="border-color:'+(right?'var(--pts)':'var(--swap)')+'">'+
+  r.innerHTML='<div class="card pop stl" style="border-color:'+(right?'var(--pts)':'var(--swap)')+'">'+
     '<div class="eyebrow" style="color:'+(right?'var(--pts)':'var(--swap)')+'">'+
       (right?'Steal!':'No steal')+' &nbsp;&middot;&nbsp; '+esc(t.name)+'</div>'+
     '<h2 style="color:'+(right?'var(--pts)':'var(--swap)')+'">'+(right?info.yes:info.no)+'</h2>'+
