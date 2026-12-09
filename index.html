@@ -121,6 +121,21 @@ main{flex:1;display:flex;gap:clamp(8px,1.4vw,20px);padding:clamp(8px,1.4vw,20px)
 .qtext{font-size:min(clamp(24px,3.6vw,42px),6.4vh);font-weight:800;line-height:1.22;letter-spacing:-.01em;text-wrap:balance}
 .showans{margin-top:min(18px,2vh);font-size:min(15px,2.2vh);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border-bottom:2px dotted var(--line);padding-bottom:3px}
 .showans:hover{color:var(--zap);border-color:var(--zap)}
+.qtimer{display:flex;align-items:center;justify-content:center;gap:min(16px,1.8vh);margin:0 0 min(20px,2.2vh)}
+.qtimer .bar{flex:1;height:min(14px,1.6vh);border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+.qtimer .bar i{display:block;height:100%;width:100%;border-radius:999px;background:var(--pts);
+  transition:width .95s linear,background .3s ease}
+.qtimer b{font-variant-numeric:tabular-nums;font-weight:900;line-height:1;color:var(--pts);
+  font-size:min(clamp(48px,8vw,110px),13vh);min-width:2.1ch;text-align:center;transition:color .3s ease}
+.qtimer.warn b,.qtimer.warn .bar i{color:var(--dbl);background-color:var(--dbl)}
+.qtimer.warn .bar i{background:var(--dbl)}
+.qtimer.danger b{color:var(--swap)}
+.qtimer.danger .bar i{background:var(--swap)}
+.qtimer.danger b{animation:tpulse .6s infinite}
+.qtimer.done b{color:var(--swap);animation:tpulse .9s infinite}
+.qtimer.done .bar i{background:var(--swap);width:0!important}
+@keyframes tpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.qtimer b{animation:none!important}}
 .ans{margin-top:min(16px,1.8vh);background:var(--surface2);border:2px solid var(--pts);border-radius:16px;
   padding:min(16px,1.8vh) 18px;font-size:min(clamp(17px,2.4vw,24px),3.4vh);font-weight:800;color:var(--pts)}
 .card.pop{animation:popin .3s cubic-bezier(.2,1.4,.4,1)}
@@ -517,7 +532,7 @@ function updateRoundBtn(){
 }
 function newRound(r){
   document.getElementById('win').classList.add('hide');
-  document.getElementById('reveal').classList.add('hide');
+  stopTimer();document.getElementById('reveal').classList.add('hide');
   setRound(r);S.hist=[];TW={};
   newDeck();drawBoard();drawGrid();updateTurn();updateRoundBtn();
   beep(520,.07);setTimeout(function(){beep(700,.07)},90);setTimeout(function(){beep(900,.1)},180);
@@ -538,7 +553,7 @@ function newRound(r){
 })();
 function openSetup(){
   document.getElementById('win').classList.add('hide');
-  document.getElementById('reveal').classList.add('hide');
+  stopTimer();document.getElementById('reveal').classList.add('hide');
   document.getElementById('game').classList.add('hide');
   document.getElementById('setup').classList.remove('hide');
   if(S.teams.length){
@@ -614,6 +629,9 @@ function showQuestion(idx){
     : '<div class="qtext">Ask your question.</div>';
   r.innerHTML='<div class="card qcard">'+
     '<div class="eyebrow">Pocket '+(idx+1)+' &nbsp;&middot;&nbsp; '+esc(S.teams[S.cur].name)+'</div>'+
+    '<div class="qtimer" id="qTimer"><div class="bar"><i id="qBar"></i></div>'+
+      '<b id="qNum">'+QTIME+'</b>'+
+      '<div class="bar"><i id="qBar2"></i></div></div>'+
     body+
     '<div class="judge">'+
       '<button class="yes" id="jYes">Correct<small>Reveal the prize</small></button>'+
@@ -624,6 +642,34 @@ function showQuestion(idx){
   document.getElementById('jYes').onclick=function(){showPrize(idx,true)};
   document.getElementById('jNo').onclick=function(){showPrize(idx,false)};
   beep(520,.1);
+  startTimer();
+}
+
+/* ---------- question timer ----------
+   20 seconds, starts the moment the question is on screen. At zero it holds on 0
+   and nothing is scored: the teacher still taps Correct or Wrong. */
+var QTIME=20,qTick=null;
+function stopTimer(){if(qTick){clearInterval(qTick);qTick=null}}
+function startTimer(){
+  stopTimer();
+  var wrap=document.getElementById('qTimer'),num=document.getElementById('qNum'),
+      b1=document.getElementById('qBar'),b2=document.getElementById('qBar2');
+  if(!wrap)return;
+  var left=QTIME,end=Date.now()+QTIME*1000;
+  function paint(){
+    num.textContent=left;
+    var pct=Math.max(0,left/QTIME*100);
+    b1.style.width=pct+'%';b2.style.width=pct+'%';
+    wrap.className='qtimer'+(left===0?' done':left<=5?' danger':left<=10?' warn':'');
+  }
+  paint();
+  qTick=setInterval(function(){
+    var n=Math.max(0,Math.round((end-Date.now())/1000));
+    if(n===left)return;
+    left=n;paint();
+    if(left===0){stopTimer();beep(170,.5);setTimeout(function(){beep(140,.6)},160)}
+    else if(left<=5)beep(680,.07);
+  },100);
 }
 
 function nextLabel(card,right){
@@ -632,6 +678,7 @@ function nextLabel(card,right){
   return 'Next team';
 }
 function showPrize(idx,right){
+  stopTimer();
   var card=S.deck[idx],info=cardInfo(card,S.teams[S.cur].score);
   var r=document.getElementById('reveal');
   var art=ART[info.art]?'<img src="'+ART[info.art]+'" alt="">':svgArt(info.art);
@@ -691,7 +738,7 @@ function askSwap(idx,info){
 }
 
 function finish(idx,info,again,right){
-  var rv=document.getElementById('reveal');rv.classList.add('hide');rv.classList.remove('lit');
+  stopTimer();var rv=document.getElementById('reveal');rv.classList.add('hide');rv.classList.remove('lit');
   var p=document.getElementById('pk'+idx);
   p.classList.remove('open');p.classList.add('done');
   p.style.background=info.bg;p.style.color='#10111a';
