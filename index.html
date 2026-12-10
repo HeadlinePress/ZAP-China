@@ -161,7 +161,9 @@ main{flex:1;display:flex;gap:clamp(8px,1.4vw,20px);padding:clamp(8px,1.4vw,20px)
 
 .steal h2{color:var(--zap)}
 .card.pop.stl{animation:stlfade .22s ease-out;min-height:min(calc(min(380px,74vw,46vh) + 265px),94vh);
-  display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden}
+  display:flex;flex-direction:column;justify-content:center;justify-content:safe center;align-items:stretch}
+.card.stl.spin{overflow:hidden}
+.stq{font-size:min(clamp(17px,2.2vw,26px),3.8vh);font-weight:800;line-height:1.25;margin:min(10px,1.2vh) 0 0;text-wrap:balance}
 @keyframes stlfade{from{opacity:0}to{opacity:1}}
 .wheelwrap{position:relative;width:min(380px,74vw,46vh);aspect-ratio:1;margin:min(18px,2vh) auto}
 .wheel{position:absolute;inset:0;border-radius:50%;border:6px solid var(--line);box-shadow:0 0 0 6px rgba(255,255,255,.04),0 18px 50px rgba(0,0,0,.55);
@@ -682,7 +684,7 @@ function pick(i){
 
 /* A team sitting on zero has nothing to double, nothing to lose to a zap and
    nothing worth trading, so those three cards pay out in plain points instead. */
-var ZERO={extra:1,dbl:2};
+var ZERO={dbl:2};
 function cardInfo(card,sc){
   var k=card[0],v=card[1];
   if(k==='p')return{k:k,title:'+'+v,sub:'Worth '+v+(v===1?' point.':' points.'),bg:'#19D3A2',art:'p'+v,
@@ -759,7 +761,7 @@ function startTimer(){
 
 function nextLabel(card,right){
   if(card[0]==='swap'&&right&&S.teams.some(function(x,i){return i!==S.cur&&x.score!==S.teams[S.cur].score}))return 'Make your choice';
-  if(card[0]==='extra'&&right&&S.teams[S.cur].score>0)return 'Go again';
+  if(card[0]==='extra'&&right)return 'Go again';
   return 'Next team';
 }
 /* A team on fire (3 correct in a row) gets double on its next correct point card.
@@ -861,8 +863,9 @@ function finish(idx,info,again,right){
   updateScores();
   if(!right && S.teams.length>1 && S.card){
     var card=S.card;
-    if(info.zap) setTimeout(function(){startSteal(idx,card,again)},1600);   /* watch the bolt first */
-    else startSteal(idx,card,again);
+    var first=[S.cur];
+    if(info.zap) setTimeout(function(){startSteal(idx,card,again,first)},1600);   /* watch the bolt first */
+    else startSteal(idx,card,again,first);
     return;
   }
   endTurn(again);
@@ -890,10 +893,25 @@ function stealInfo(card,sc){
   return             {flat:2, title:'GO AGAIN', bg:'#7B6CFF', art:'extra', yes:'Add 2', no:'Lose 2'};
 }
 
-function startSteal(idx,card,again){
+/* The answer, hidden until the teacher taps for it. Used on every steal card. */
+function ansHtml(id){
+  var q=S.q; if(!q||!q.a)return '';
+  return '<button class="showans" id="'+id+'Btn">Show the answer</button>'+
+         '<div class="ans hide" id="'+id+'Box">'+esc(q.a)+'</div>';
+}
+function wireAns(id){
+  var b=document.getElementById(id+'Btn'); if(!b)return;
+  b.onclick=function(){document.getElementById(id+'Box').classList.remove('hide');b.classList.add('hide')};
+}
+
+/* tried = the teams that have already had a go at this question (the one that
+   missed it, then any team that missed the steal). The wheel never includes them. */
+function startSteal(idx,card,again,tried){
+  tried=tried||[S.cur];
   var cands=[],i;
-  for(i=0;i<S.teams.length;i++) if(i!==S.cur) cands.push(i);
-  if(!cands.length){ endTurn(again); return }
+  for(i=0;i<S.teams.length;i++) if(tried.indexOf(i)<0) cands.push(i);
+  if(!cands.length){ S.card=null; endTurn(again); return }
+  var second=tried.length>1;
   var win=cands[Math.floor(Math.random()*cands.length)];
   var seg=360/cands.length, slot=cands.indexOf(win);
   var stops=[],deg=0;
@@ -912,9 +930,9 @@ function startSteal(idx,card,again){
   var r=document.getElementById('reveal');
   r.classList.remove('hide');
   setTimeout(function(){r.classList.add('lit')},10);
-  r.innerHTML='<div class="card steal pop stl" style="border-color:var(--zap)">'+
-    '<div class="eyebrow" style="color:var(--swap)">'+esc(tn(S.teams[S.cur]))+' missed it</div>'+
-    '<h2>Steal!</h2>'+
+  r.innerHTML='<div class="card steal pop stl spin" style="border-color:var(--zap)">'+
+    '<div class="eyebrow" style="color:var(--swap)">'+esc(tn(S.teams[tried[tried.length-1]]))+(second?' missed the steal':' missed it')+'</div>'+
+    '<h2>'+(second?'Steal again!':'Steal!')+'</h2>'+
     '<div class="wheelwrap"><div class="ptr"></div>'+
       '<div class="wheel" id="wheel" style="background:conic-gradient('+stops.join(',')+')">'+labs+
       '<span class="hub"></span></div></div>'+
@@ -924,27 +942,33 @@ function startSteal(idx,card,again){
   var turn=-(slot*seg+seg/2), spin=360*4+turn;
   var ticks=0,tk=setInterval(function(){beep(900-ticks*18,.03);if(++ticks>26)clearInterval(tk)},120);
   setTimeout(function(){ w.style.transform='rotate('+spin+'deg)' },60);
-  setTimeout(function(){ clearInterval(tk); stealJudge(idx,card,win,again) },3800);
+  setTimeout(function(){ clearInterval(tk); stealJudge(idx,card,win,again,tried) },3800);
 }
 
-function stealJudge(idx,card,who,again){
+function stealJudge(idx,card,who,again,tried){
   var t=S.teams[who],info=stealInfo(card,t.score);
   beep(820,.16);confetti(info.bg,30);
   var r=document.getElementById('reveal');
   r.innerHTML='<div class="card pop stl" style="border-color:'+info.bg+'">'+
-    '<div class="eyebrow" style="color:var(--zap)">The steal goes to</div>'+
+    '<div class="eyebrow" style="color:var(--zap)">'+(tried.length>1?'The second steal goes to':'The steal goes to')+'</div>'+
     '<div class="stealname" style="color:'+t.color+'">'+esc(tn(t))+'</div>'+
     '<p class="stealsub">Same question &nbsp;&middot;&nbsp; playing for '+info.title+'</p>'+
+    (S.q?'<div class="stq">'+esc(S.q.q)+'</div>':'')+
+    ansHtml('sA')+
     '<div class="judge">'+
       '<button class="yes" id="sYes">Correct<small>'+info.yes+'</small></button>'+
       '<button class="no" id="sNo">Wrong<small>'+info.no+'</small></button>'+
     '</div></div>';
-  document.getElementById('sYes').onclick=function(){stealResult(idx,info,who,true,again)};
-  document.getElementById('sNo').onclick=function(){stealResult(idx,info,who,false,again)};
+  wireAns('sA');
+  document.getElementById('sYes').onclick=function(){stealResult(idx,info,who,true,again,tried)};
+  document.getElementById('sNo').onclick=function(){stealResult(idx,info,who,false,again,tried)};
 }
 
-function stealResult(idx,info,who,right,again){
+function stealResult(idx,info,who,right,again,tried){
   var t=S.teams[who];
+  var triedNow=tried.concat([who]);
+  /* a missed first steal earns one more spin, if any team has not had a go yet */
+  var more=!right && tried.length===1 && S.teams.length>triedNow.length;
   if(info.zap){
     if(right){ t.score+=10;confetti(info.bg,100);beep(880,.18) }
     else { zapTeam(who) }
@@ -969,8 +993,11 @@ function stealResult(idx,info,who,right,again){
       (right?'Steal!':'No steal')+' &nbsp;&middot;&nbsp; '+esc(tn(t))+'</div>'+
     '<h2 style="color:'+(right?'var(--pts)':'var(--swap)')+'">'+(right?info.yes:info.no)+'</h2>'+
     (snote?'<p class="stealsub firenote">'+snote+'</p>':'')+
-    '<button class="ok" id="okBtn">Next team</button></div>';
+    ansHtml('rA')+
+    '<button class="ok" id="okBtn">'+(more?'Spin the steal wheel again':'Next team')+'</button></div>';
+  wireAns('rA');
   document.getElementById('okBtn').onclick=function(){
+    if(more){ startSteal(idx,S.card,again,triedNow); return }
     var rv=document.getElementById('reveal');rv.classList.add('hide');rv.classList.remove('lit');
     S.card=null;endTurn(again);
   };
